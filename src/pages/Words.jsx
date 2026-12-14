@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BOX_DAYS, shuffle } from '../lib/course.js';
 import { addDays, today } from '../lib/dates.js';
-import { dueWords, touchStreak, useStore } from '../lib/store.jsx';
+import { dueWords, logDay, touchStreak, useStore } from '../lib/store.jsx';
 import { Empty, Flashcard, MobileTop, SpeakButton } from '../components/ui.jsx';
 
 export default function Words() {
@@ -84,6 +84,7 @@ function ReviewCard({ word, deck, setDeck }) {
       w.box = knew ? Math.min(w.box + 1, BOX_DAYS.length - 1) : 0;
       w.due = addDays(today(), knew ? BOX_DAYS[w.box] : 1);
       touchStreak(s);
+      logDay(s, 'w');
     });
     if (knew) addCoins(1);
     setDeck({ ...deck, k: deck.k + 1, known: deck.known + (knew ? 1 : 0) });

@@ -8,6 +8,7 @@ const NAV = [
   { to: '/levels', label: 'Lessons', icon: '📚', match: ['/levels', '/level/', '/unit/', '/lesson/'] },
   { to: '/words', label: 'Words', icon: '🧠' },
   { to: '/marks', label: 'Marks', icon: '⭐' },
+  { to: '/stats', label: 'Stats', icon: '📊' },
   { to: '/sessions', label: '1-to-1', icon: '🎧' },
   { to: '/profile', label: 'Profile', icon: '👤', cls: 'nav-profile' },
 ];

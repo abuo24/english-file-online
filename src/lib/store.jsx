@@ -18,6 +18,8 @@ export const blankState = () => ({
   dark: false,
   unitsView: 'map', // 'map' | 'cards'
   myMistakes: null, // your recurring mistakes (null = the default list in src/data/my-mistakes.js)
+  daily: {}, // "YYYY-MM-DD" → { c: coins earned, r: rounds finished, w: words reviewed }
+  bestStreak: 0,
 });
 
 /** v1 stored one progress entry per File ("lid:index"); v2 stores one per lesson */
@@ -114,10 +116,23 @@ export function nextLesson(s, lv) {
 export const dueWords = (s) => Object.entries(s.words).filter(([, w]) => w.due <= today());
 
 /* ---------- draft mutators (used inside update) ---------- */
+/** Adds to today's numbers in the daily log (kept for about a year) */
+export function logDay(d, field, n = 1) {
+  const t = today();
+  d.daily ||= {};
+  if (!d.daily[t]) {
+    d.daily[t] = { c: 0, r: 0, w: 0 };
+    const keys = Object.keys(d.daily).sort();
+    keys.slice(0, Math.max(0, keys.length - 400)).forEach((k) => delete d.daily[k]);
+  }
+  if (field) d.daily[t][field] = (d.daily[t][field] || 0) + n;
+}
 export function touchStreak(d) {
   const t = today();
+  logDay(d);
   if (d.streak.last === t) return;
   d.streak = { count: d.streak.last === addDays(t, -1) ? d.streak.count + 1 : 1, last: t };
+  d.bestStreak = Math.max(d.bestStreak || 0, d.streak.count);
 }
 export function progressOf(d, lid, uid, lessonId) {
   const k = lkey(lid, uid, lessonId);
@@ -167,6 +182,8 @@ export function StoreProvider({ children, initial, persist = saveLocal, tmarks =
       update((d) => {
         d.coins += n;
         touchStreak(d);
+        logDay(d, 'c', n);
+        if (why) logDay(d, 'r'); // coins with a reason = a finished round
       });
       toast(`+${n} 🪙 ${why}`);
     },

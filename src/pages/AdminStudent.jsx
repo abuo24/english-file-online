@@ -7,6 +7,7 @@ import { lessonProgress, lessonScore, lkey, roundPct, useStore } from '../lib/st
 import { checkTB, parseTB, useTeach } from '../lib/teach.js';
 import { ROUND_META, getUnits } from '../lib/units.js';
 import { MobileTop, unitLabel } from '../components/ui.jsx';
+import { ActivityChart } from './Stats.jsx';
 
 /** Admin: one student's lessons, answers and marks */
 export default function AdminStudent() {
@@ -76,6 +77,8 @@ export default function AdminStudent() {
           </span>
         )}
       </div>
+
+      <ActivityChart daily={s.state.daily} title="Activity, last 30 days" />
 
       <div className="row" style={{ margin: '18px 0 10px' }}>
         <label className="field" style={{ flexDirection: 'row', alignItems: 'center' }}>

@@ -135,3 +135,34 @@ select id, email,
   coalesce(raw_user_meta_data ->> 'avatar_url', raw_user_meta_data ->> 'picture', '')
 from auth.users
 on conflict (id) do nothing;
+
+-- ---------- leaderboard (Stats page) ----------
+-- Everyone signed in sees the ranking by coins: name, picture, coins and streak only
+-- (no emails, no answers). since = 'YYYY-MM-DD' counts coins earned from that day; null = all time.
+create or replace function public.leaderboard(since text default null)
+returns table (user_id uuid, name text, avatar_url text, coins integer, streak integer, streak_last text, is_me boolean)
+language sql stable security definer set search_path = public as $$
+  select
+    p.id,
+    coalesce(nullif(p.full_name, ''), nullif(s.state ->> 'name', ''), 'Student'),
+    p.avatar_url,
+    case
+      when since is null then coalesce((s.state ->> 'coins')::int, 0)
+      else coalesce((
+        select sum(coalesce((d.value ->> 'c')::int, 0))
+        from jsonb_each(coalesce(s.state -> 'daily', '{}'::jsonb)) as d
+        where d.key >= since
+      ), 0)::int
+    end as coins,
+    coalesce((s.state -> 'streak' ->> 'count')::int, 0),
+    coalesce(s.state -> 'streak' ->> 'last', ''),
+    p.id = auth.uid()
+  from profiles p
+  left join user_state s on s.user_id = p.id
+  where not p.blocked and public.is_active()
+  order by 4 desc, 2
+  limit 200;
+$$;
+
+revoke execute on function public.leaderboard(text) from public, anon;
+grant execute on function public.leaderboard(text) to authenticated;

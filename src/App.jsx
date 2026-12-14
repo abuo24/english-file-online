@@ -13,6 +13,7 @@ import Sessions from './pages/Sessions.jsx';
 import Profile from './pages/Profile.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Admin from './pages/Admin.jsx';
+import Stats from './pages/Stats.jsx';
 import AdminStudent from './pages/AdminStudent.jsx';
 
 /** Links from the first version (#/lesson/level/0) go to the matching File */
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="lesson/:levelId/:fileIdx/*" element={<OldLessonLink />} />
             <Route path="words" element={<Words />} />
             <Route path="marks" element={<Marks />} />
+            <Route path="stats" element={<Stats />} />
             <Route path="sessions" element={<Sessions />} />
             <Route path="profile" element={<Profile />} />
             <Route path="admin" element={<AdminOnly><Admin /></AdminOnly>} />
