@@ -1,11 +1,14 @@
 import { COURSE } from '../lib/course.js';
 import { today } from '../lib/dates.js';
 import { blankState, useStore } from '../lib/store.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { cloudOn } from '../lib/supabase.js';
 import { MobileTop } from '../components/ui.jsx';
 import defaultMistakes from '../data/my-mistakes.js';
 
 export default function Profile() {
   const { state, update, replace, toast } = useStore();
+  const { user, profile, isAdmin, signOut } = useAuth();
 
   const save = (e) => {
     e.preventDefault();
@@ -41,7 +44,7 @@ export default function Profile() {
   };
 
   const reset = () => {
-    if (window.confirm('Delete all progress, words, notes and lessons on this device? This cannot be undone.')) {
+    if (window.confirm(`Delete all progress, words, notes and lessons ${cloudOn ? 'in your account' : 'on this device'}? This cannot be undone.`)) {
       replace(blankState());
       toast('Progress reset');
     }
@@ -51,6 +54,19 @@ export default function Profile() {
     <>
       <MobileTop />
       <h1>Profile &amp; settings</h1>
+      {user && (
+        <div className="card row spread" style={{ marginBottom: 16 }}>
+          <span className="row" style={{ gap: 12 }}>
+            {profile?.avatar_url ? <img className="avatar" src={profile.avatar_url} alt="" referrerPolicy="no-referrer" /> : <span className="avatar">👤</span>}
+            <span>
+              <b>{profile?.full_name || state.name || 'Signed in'}</b> {isAdmin && <span className="chip">🛡️ Admin</span>}
+              <br />
+              <span className="small muted">{user.email}</span>
+            </span>
+          </span>
+          <button type="button" className="btn ghost" onClick={signOut}>Sign out</button>
+        </div>
+      )}
       <div className="grid g2" style={{ alignItems: 'start' }}>
         {/* key remounts the form after an import or reset so it shows the new values */}
         <form className="card stack" onSubmit={save} key={`${state.name}|${state.levelId}|${state.dark}`}>
@@ -76,7 +92,7 @@ export default function Profile() {
 
         <div className="card stack">
           <h2>Back up progress</h2>
-          <p className="muted small">Progress is saved in this browser only. Export it to move to another device.</p>
+          <p className="muted small">{cloudOn ? 'Progress is saved to your account, so you see it on every device. Export makes a backup file.' : 'Progress is saved in this browser only. Export it to move to another device.'}</p>
           <div className="row">
             <button type="button" className="btn ghost" onClick={exportData}>⬇ Export</button>
             <label className="btn ghost" style={{ cursor: 'pointer' }}>

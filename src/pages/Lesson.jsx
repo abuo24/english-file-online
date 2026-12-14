@@ -44,7 +44,7 @@ const ROUND_VIEWS = {
 
 export default function Lesson() {
   const { levelId, unitId, lessonId, round } = useParams();
-  const { state } = useStore();
+  const { state, tmarks } = useStore();
   const lv = getLevel(levelId);
   const unit = lv && getUnit(lv, unitId);
   const lesson = unit && getLesson(unit, lessonId);
@@ -53,7 +53,7 @@ export default function Lesson() {
 
   const Round = ROUND_VIEWS[round];
   const data = lesson.data || null; // a File lesson's own content
-  const score = data ? lessonScore(state, lv.id, unit.uid, lesson.id) : null;
+  const score = data ? lessonScore(state, lv.id, unit.uid, lesson.id, tmarks) : null;
 
   // where "Next" goes: next round → next lesson → next unit
   const rIdx = lesson.rounds.indexOf(round);
@@ -110,7 +110,7 @@ export default function Lesson() {
         <Round key={`${lv.id}-${unit.uid}-${lesson.id}-${round}`} lv={lv} unit={unit} lesson={lesson} roundId={round} data={data} />
       </section>
 
-      {data && <TeacherMark lv={lv} unit={unit} lesson={lesson} />}
+      {data && (tmarks ? <TeacherMarkView mark={tmarks[`${lv.id}:${unit.uid}:${lesson.id}`]} lesson={lesson} /> : <TeacherMark lv={lv} unit={unit} lesson={lesson} />)}
 
       {next && (
         <div className="row spread" style={{ marginTop: 16 }}>
@@ -144,5 +144,20 @@ function TeacherMark({ lv, unit, lesson }) {
       </div>
       <p className="muted small" style={{ marginBottom: 0 }}>Leave both empty to use the score from Translate (/12) + Text B (/8) and Bonus (/4).</p>
     </details>
+  );
+}
+
+/** With accounts your teacher marks lessons on the Admin page; you see the mark and comment here */
+function TeacherMarkView({ mark, lesson }) {
+  if (!mark || (mark.main === '' && mark.bonus === '' && !mark.comment)) return null;
+  return (
+    <div className="card teacher-mark" style={{ marginTop: 16 }}>
+      <div className="small">
+        🧑‍🏫 <b>Teacher’s mark for {lesson.code}</b>
+        {mark.main !== '' && <> · {mark.main}/20</>}
+        {mark.bonus !== '' && <> · bonus {mark.bonus}/4</>}
+      </div>
+      {mark.comment && <p className="small" style={{ margin: '8px 0 0', whiteSpace: 'pre-wrap' }}>{mark.comment}</p>}
+    </div>
   );
 }

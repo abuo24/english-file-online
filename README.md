@@ -142,3 +142,40 @@ Each level is one file in `src/data/`. One unit ("File") looks like this:
 ```
 
 The grammar order follows English File 4th edition; unit titles, explanations, exercises and tasks are original practice material written to go with the books, not copied from them. Check the order against your own Student's Book and adjust the files if your edition differs.
+
+## Accounts: many students, Google sign-in, admin
+
+With Supabase settings the site asks everyone to **sign in with Google**. Each student gets their own progress
+(saved to the database, so it follows them to any device), and admins get an **🛡️ Admin** page:
+
+- all students with level, lessons worked on, average mark /20, coins, streak and when they were last active
+- one student's lessons: their Translate answers (with the model answers), Text B correction (checked against the 8 fixes),
+  bonus and writing texts, and round results
+- give a **teacher's mark** (/20, bonus /4, comment) for any lesson; the student sees it in the lesson and on **Marks**
+- **block / unblock** a student, or **delete** them with all their data
+
+Without the settings the app works as before: one person, progress in the browser.
+
+### Setup (once)
+
+1. **Supabase**: create a free project at supabase.com. In **SQL Editor** run `supabase/schema.sql`, then a second query that makes you admin:
+   ```sql
+   insert into public.admin_emails (email) values ('you@gmail.com') on conflict do nothing;
+   update public.profiles set role = 'admin' where lower(email) = lower('you@gmail.com');
+   ```
+   (You can keep this in `supabase/admin.local.sql`; `*.local.sql` files are not committed.)
+2. **Google**: in Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID** (Web application).
+   Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
+   Then in Supabase → **Authentication → Sign In / Providers → Google**, turn it on and paste the client ID and secret.
+3. **Supabase → Authentication → URL Configuration**: Site URL = your site (e.g. `https://english-file-online.vercel.app`),
+   and add `http://localhost:5173` to Redirect URLs for local work.
+4. **Keys**: copy the Project URL and the publishable (or anon) key into `.env.local` (see `.env.example`) and into
+   Vercel → Project → Settings → Environment Variables, then redeploy.
+
+The first time someone signs in on a browser that already has progress from before, that progress moves into their account.
+
+### How the data is kept safe
+
+Row Level Security in `supabase/schema.sql`: a student can read and write only their own progress and read only their own marks;
+only admins can read everyone, write marks, block or delete. Students cannot make themselves admin or unblock themselves.
+The publishable key in the site is meant to be public; the admin list lives only in the database.

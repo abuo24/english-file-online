@@ -5,12 +5,12 @@ import { lessonScore, roundPct, unitProgress, unitScore, useStore } from '../lib
 import { Empty, MobileTop, Stars, unitLabel } from '../components/ui.jsx';
 
 export default function Marks() {
-  const { state } = useStore();
+  const { state, tmarks } = useStore();
   const levels = COURSE.map((lv) => ({
     lv,
     rows: getUnits(lv)
       .map((u) => ({ u, score: unitScore(state, lv.id, u) }))
-      .filter((x) => x.score != null || x.u.lessons.some((l) => { const m = lessonScore(state, lv.id, x.u.uid, l.id).main; return m != null && m !== ''; })),
+      .filter((x) => x.score != null || x.u.lessons.some((l) => { const m = lessonScore(state, lv.id, x.u.uid, l.id, tmarks).main; return m != null && m !== ''; })),
   })).filter((x) => x.rows.length);
 
   return (
@@ -34,7 +34,7 @@ export default function Marks() {
                 .filter((x) => typeof x.v === 'number'),
             );
             const lessonMarks = u.type === 'file'
-              ? u.lessons.map((l) => ({ l, s: lessonScore(state, lv.id, u.uid, l.id) })).filter((x) => x.s.main != null && x.s.main !== '')
+              ? u.lessons.map((l) => ({ l, s: lessonScore(state, lv.id, u.uid, l.id, tmarks) })).filter((x) => x.s.main != null && x.s.main !== '')
               : [];
             return (
               <div className="mark-row" key={u.uid}>

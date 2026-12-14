@@ -7,3 +7,9 @@ tasks/
 *.apk
 .claude/
 .vercel
+
+# local secrets and admin email
+.env
+.env.local
+.env.*.local
+*.local.sql

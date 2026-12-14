@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
 import { useStore } from '../lib/store.jsx';
+import { useAuth } from '../lib/auth.jsx';
 
 const NAV = [
   { to: '/', label: 'Home', icon: '🏠', end: true },
@@ -11,8 +12,12 @@ const NAV = [
   { to: '/profile', label: 'Profile', icon: '👤', cls: 'nav-profile' },
 ];
 
+const SYNC = { saved: 'Saved to your account', saving: 'Saving…', error: 'Not saved yet: no connection. Trying again…' };
+
 export default function Layout() {
-  const { state, toastMsg } = useStore();
+  const { state, toastMsg, sync } = useStore();
+  const { isAdmin } = useAuth();
+  const nav = isAdmin ? [...NAV.slice(0, -1), { to: '/admin', label: 'Admin', icon: '🛡️' }, NAV[NAV.length - 1]] : NAV;
   const { pathname } = useLocation();
   const main = useRef(null);
 
@@ -33,7 +38,7 @@ export default function Layout() {
           </span>
         </NavLink>
         <nav className="nav">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
@@ -56,6 +61,12 @@ export default function Layout() {
             <span>🔥</span>
             <b>{state.streak.count}</b>
           </div>
+          {sync && (
+            <div className={`sync-dot ${sync}`} title={SYNC[sync]}>
+              {sync === 'error' ? '⚠️' : sync === 'saving' ? '⏳' : '☁️'}
+              <span className="sr-only">{SYNC[sync]}</span>
+            </div>
+          )}
         </div>
       </aside>
 

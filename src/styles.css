@@ -388,3 +388,35 @@ b.fix.missed { background: var(--bad-soft); color: var(--bad); }
 .check-line { display: flex; gap: 8px; align-items: center; font-size: .93rem; }
 .teacher-mark summary { cursor: pointer; }
 .teacher-mark .field input { width: 90px; }
+
+/* ---------- accounts ---------- */
+.auth-wrap { min-height: 100vh; width: 100%; display: grid; place-items: center; padding: 24px; background: var(--bg); }
+.auth-card { width: min(420px, 100%); }
+.google-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+  background: #fff; color: #1f2937; border: 1px solid var(--line);
+}
+:root.dark .google-btn { background: #fff; color: #1f2937; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--bg); object-fit: cover; }
+.avatar.sm { width: 30px; height: 30px; font-size: .8rem; }
+.sync-dot { display: inline-flex; align-items: center; padding: 6px 8px; border-radius: 99px; background: var(--bg); }
+.sync-dot.error { background: var(--bad-soft, #fee2e2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- admin ---------- */
+.admin-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.admin-table th, .admin-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.admin-table th { color: var(--muted); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+.admin-table tr.blocked td { opacity: .55; }
+.admin-table .num { text-align: right; white-space: nowrap; }
+.admin-lesson { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.admin-lesson + .admin-lesson { margin-top: 10px; }
+.admin-lesson summary { cursor: pointer; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.answer-list { margin: 8px 0 0; padding-left: 22px; }
+.answer-list li { margin: 6px 0; }
+.answer-list .uz { color: var(--muted); font-size: .85rem; }
+.answer-text { white-space: pre-wrap; background: var(--bg); border-radius: 10px; padding: 10px 12px; margin: 6px 0 0; }
+.mark-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 12px; }
+.mark-form .field input { width: 90px; }
+.mark-form .field.grow { flex: 1; min-width: 200px; }
+.mark-form .field.grow input { width: 100%; }

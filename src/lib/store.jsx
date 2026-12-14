@@ -3,7 +3,7 @@ import { COURSE, parseV } from './course.js';
 import { ROUND_META, getUnits } from './units.js';
 import { addDays, today } from './dates.js';
 
-const KEY = 'o2o-english-v1'; // same key as earlier versions; old progress is migrated on load
+export const KEY = 'o2o-english-v1'; // same key as earlier versions; old progress is migrated on load
 
 export const blankState = () => ({
   version: 2,
@@ -48,13 +48,17 @@ function migrate(s) {
   return { ...s, version: 2, progress, notes, sessions };
 }
 
+/** Any saved progress (old or new format) → the current format */
+export const fromSaved = (saved) => migrate({ ...blankState(), version: 0, ...(saved || { version: 2 }) });
+
 function load() {
   try {
-    return migrate({ ...blankState(), version: 0, ...JSON.parse(localStorage.getItem(KEY) || '{"version":2}') });
+    return fromSaved(JSON.parse(localStorage.getItem(KEY) || 'null'));
   } catch {
     return blankState();
   }
 }
+const saveLocal = (state) => localStorage.setItem(KEY, JSON.stringify(state));
 
 export const lkey = (lid, uid, lessonId) => `${lid}:${uid}:${lessonId}`;
 
@@ -81,10 +85,13 @@ export function roundPct(s, lid, uid, lessonId, r) {
   const m = ROUND_META[r];
   return m.kind === 'points' ? Math.round((v / m.max) * 100) : m.kind === 'score' ? v : undefined;
 }
-/** A lesson's score: main /20 (translate /12 + Text B /8) and bonus /4; a teacher's mark wins */
-export function lessonScore(s, lid, uid, lessonId) {
-  const p = s.progress[lkey(lid, uid, lessonId)] || {};
-  if (p.mark && (p.mark.main !== '' || p.mark.bonus !== '')) return { main: p.mark.main, bonus: p.mark.bonus, teacher: true };
+/** A lesson's score: main /20 (translate /12 + Text B /8) and bonus /4; a teacher's mark wins.
+    With accounts, teacher marks come from the database (tmarks); without, from the lesson's own "mark". */
+export function lessonScore(s, lid, uid, lessonId, tmarks = null) {
+  const k = lkey(lid, uid, lessonId);
+  const p = s.progress[k] || {};
+  const tm = tmarks ? tmarks[k] : p.mark;
+  if (tm && (tm.main !== '' || tm.bonus !== '')) return { main: tm.main, bonus: tm.bonus, teacher: true, comment: tm.comment || '' };
   const has = typeof p.translate === 'number' || typeof p.textb === 'number';
   return { main: has ? (p.translate || 0) + (p.textb || 0) : null, bonus: typeof p.bonus === 'number' ? p.bonus : null, teacher: false };
 }
@@ -127,15 +134,17 @@ export function addWords(d, lid, uid, list) {
 /* ---------- context ---------- */
 const StoreCtx = createContext(null);
 
-export function StoreProvider({ children }) {
-  const [state, setState] = useState(load);
+/** initial/persist come from the signed-in account; without them progress lives in localStorage.
+    tmarks = teacher marks from the database (null without accounts), sync = cloud save status. */
+export function StoreProvider({ children, initial, persist = saveLocal, tmarks = null, sync = null }) {
+  const [state, setState] = useState(() => (initial ? fromSaved(initial) : load()));
   const [toastMsg, setToastMsg] = useState({ text: '', id: 0 });
   const timer = useRef();
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    persist(state);
     document.documentElement.classList.toggle('dark', !!state.dark);
-  }, [state]);
+  }, [state, persist]);
 
   // fn receives a copy of the state it may change freely
   const update = useCallback((fn) => {
@@ -164,9 +173,12 @@ export function StoreProvider({ children }) {
     [update, toast],
   );
 
-  const replace = useCallback((next) => setState(migrate({ ...blankState(), version: 0, ...next })), []);
+  const replace = useCallback((next) => setState(fromSaved(next)), []);
 
-  const value = useMemo(() => ({ state, update, toast, toastMsg, addCoins, replace }), [state, update, toast, toastMsg, addCoins, replace]);
+  const value = useMemo(
+    () => ({ state, update, toast, toastMsg, addCoins, replace, tmarks, sync }),
+    [state, update, toast, toastMsg, addCoins, replace, tmarks, sync],
+  );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 
