@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { getLevel } from '../lib/course.js';
 import { ROUND_META, getLesson, getUnit, getUnits, lessonPath } from '../lib/units.js';
@@ -45,6 +45,15 @@ const ROUND_VIEWS = {
 export default function Lesson() {
   const { levelId, unitId, lessonId, round } = useParams();
   const { state, tmarks } = useStore();
+  // on phones the rounds are one scrolling strip: keep the open round in view
+  const strip = useRef(null);
+  useEffect(() => {
+    const nav = strip.current;
+    const tab = nav?.querySelector('.round-tab.active');
+    if (nav && tab && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollTo({ left: tab.offsetLeft - nav.clientWidth / 2 + tab.offsetWidth / 2, behavior: 'smooth' });
+    }
+  }, [lessonId, round]);
   const lv = getLevel(levelId);
   const unit = lv && getUnit(lv, unitId);
   const lesson = unit && getLesson(unit, lessonId);
@@ -88,7 +97,7 @@ export default function Lesson() {
         <div className="small" style={{ opacity: 0.92 }}>{lesson.sub}</div>
       </div>
 
-      <nav className="rounds" aria-label="Lesson rounds">
+      <nav className="rounds" aria-label="Lesson rounds" ref={strip}>
         {lesson.rounds.map((r) => {
           const done = roundDone(state, lv.id, unit.uid, lesson.id, r);
           return (

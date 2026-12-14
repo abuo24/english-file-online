@@ -56,7 +56,7 @@ export default function Admin() {
             <button type="button" className="btn sm ghost" onClick={load}>↻ Refresh</button>
           </div>
           <div className="table-wrap">
-            <table className="admin-table">
+            <table className="admin-table stack-table">
               <thead>
                 <tr>
                   <th>Student</th>
@@ -74,7 +74,7 @@ export default function Admin() {
                   const me = p.id === user?.id;
                   return (
                     <tr key={p.id} className={p.blocked ? 'blocked' : ''}>
-                      <td>
+                      <td className="lead">
                         <Link to={`/admin/${p.id}`} className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
                           {p.avatar_url ? <img className="avatar sm" src={p.avatar_url} alt="" referrerPolicy="no-referrer" /> : <span className="avatar sm">👤</span>}
                           <span>
@@ -86,12 +86,12 @@ export default function Admin() {
                           </span>
                         </Link>
                       </td>
-                      <td>{s.level?.name || '–'}</td>
-                      <td className="num">{s.lessons}</td>
-                      <td className="num">{s.avg ?? '–'}</td>
-                      <td className="num">🪙 {s.state.coins} · 🔥 {s.state.streak.count}</td>
-                      <td className="small">{ago(s.lastActive)}</td>
-                      <td className="num">
+                      <td data-label="Level">{s.level?.name || '–'}</td>
+                      <td className="num" data-label="Lessons">{s.lessons}</td>
+                      <td className="num" data-label="Avg /20">{s.avg ?? '–'}</td>
+                      <td className="num" data-label="Coins">🪙 {s.state.coins} · 🔥 {s.state.streak.count}</td>
+                      <td className="small" data-label="Last active">{ago(s.lastActive)}</td>
+                      <td className="num actions">
                         <span className="row" style={{ gap: 6, justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
                           <Link className="btn sm" to={`/admin/${p.id}`}>Open</Link>
                           {!me && <button type="button" className="btn sm ghost" onClick={() => block(s)}>{p.blocked ? 'Unblock' : 'Block'}</button>}
