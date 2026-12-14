@@ -1,0 +1,9 @@
+node_modules
+dist
+
+# not part of the site: original app files and local tool settings
+tasks/
+*.xapk
+*.apk
+.claude/
+.vercel
