@@ -52,6 +52,7 @@ function CloudStore({ user, children }) {
   }, [user.id, saver]);
 
   // the first render after loading is the saved state itself: no need to send it back
+  const refreshMarks = useCallback(() => loadMarks(user.id).then(setTmarks).catch(() => {}), [user.id]);
   const first = useRef(true);
   const persist = useCallback((s) => {
     if (first.current) { first.current = false; return; }
@@ -60,7 +61,7 @@ function CloudStore({ user, children }) {
 
   if (error) return <Splash text={`Could not load your progress: ${error}`} action={<button type="button" className="btn" onClick={() => window.location.reload()}>Try again</button>} />;
   if (!initial) return <Splash text="Loading your progress…" />;
-  return <StoreProvider initial={initial} persist={persist} tmarks={tmarks} sync={sync}>{children}</StoreProvider>;
+  return <StoreProvider initial={initial} persist={persist} tmarks={tmarks} sync={sync} refreshMarks={refreshMarks}>{children}</StoreProvider>;
 }
 
 function Login() {
@@ -75,7 +76,7 @@ function Login() {
   return (
     <div className="auth-wrap">
       <div className="card stack auth-card">
-        <div className="brand" style={{ justifyContent: 'center' }}>
+        <div className="brand auth-brand">
           <span className="brand-mark">1:1</span>
           <span className="brand-name">One2One<br /><small>English</small></span>
         </div>

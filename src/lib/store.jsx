@@ -136,7 +136,7 @@ const StoreCtx = createContext(null);
 
 /** initial/persist come from the signed-in account; without them progress lives in localStorage.
     tmarks = teacher marks from the database (null without accounts), sync = cloud save status. */
-export function StoreProvider({ children, initial, persist = saveLocal, tmarks = null, sync = null }) {
+export function StoreProvider({ children, initial, persist = saveLocal, tmarks = null, sync = null, refreshMarks = null }) {
   const [state, setState] = useState(() => (initial ? fromSaved(initial) : load()));
   const [toastMsg, setToastMsg] = useState({ text: '', id: 0 });
   const timer = useRef();
@@ -176,8 +176,8 @@ export function StoreProvider({ children, initial, persist = saveLocal, tmarks =
   const replace = useCallback((next) => setState(fromSaved(next)), []);
 
   const value = useMemo(
-    () => ({ state, update, toast, toastMsg, addCoins, replace, tmarks, sync }),
-    [state, update, toast, toastMsg, addCoins, replace, tmarks, sync],
+    () => ({ state, update, toast, toastMsg, addCoins, replace, tmarks, sync, refreshMarks }),
+    [state, update, toast, toastMsg, addCoins, replace, tmarks, sync, refreshMarks],
   );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }

@@ -208,7 +208,8 @@ function TextBReview({ tb, text, points }) {
 }
 
 function MarkForm({ userId, lessonKey, mark, onSaved }) {
-  const { toast } = useStore();
+  const { toast, refreshMarks } = useStore();
+  const { user } = useAuth();
   const [m, setM] = useState({ main: mark?.main ?? '', bonus: mark?.bonus ?? '', comment: mark?.comment ?? '' });
   const [busy, setBusy] = useState(false);
   const save = async (next) => {
@@ -217,6 +218,7 @@ function MarkForm({ userId, lessonKey, mark, onSaved }) {
       const saved = await saveMark(userId, lessonKey, next);
       setM(saved || { main: '', bonus: '', comment: '' });
       onSaved(saved);
+      if (userId === user?.id) refreshMarks?.(); // marking yourself: show it in your lessons now
       toast(saved ? 'Mark saved' : 'Mark removed');
     } catch (e) {
       toast(e.message);
