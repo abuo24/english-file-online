@@ -15,6 +15,7 @@
   --radius: 18px;
   --shadow: 0 6px 24px rgba(30, 34, 60, .07);
   --side: 232px;
+  --content: 1180px; /* widest the page content gets */
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
@@ -73,10 +74,26 @@ p { line-height: 1.55; }
 }
 .main {
   margin-left: var(--side); flex: 1; min-width: 0; /* lets wide content wrap instead of pushing the page */
-  padding: 32px clamp(16px, 4vw, 48px) 60px; max-width: calc(1180px + var(--side)); outline: none;
+  /* on PC the side padding grows so the page sits centred beside the sidebar */
+  padding: 32px max(clamp(16px, 4vw, 48px), calc((100vw - var(--side) - var(--content)) / 2)) 60px;
+  outline: none;
 }
 .mobile-top { display: none; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 img, svg, video { max-width: 100%; }
+
+/* big PC screens: a wider page and slightly larger text */
+@media (min-width: 1600px) {
+  :root { --side: 256px; --content: 1320px; }
+  html { font-size: 17px; }
+  .sidebar { padding: 26px 18px; }
+  .nav a { padding: 12px 16px; }
+}
+@media (min-width: 2200px) {
+  :root { --content: 1480px; }
+  html { font-size: 18px; }
+}
+/* levels: 3 + 3 on PC instead of 5 + 1 */
+@media (min-width: 901px) { .grid.levels-grid { grid-template-columns: repeat(3, 1fr); } }
 
 /* tablet: a slim icon rail instead of the full sidebar */
 @media (max-width: 1100px) and (min-width: 601px) {
